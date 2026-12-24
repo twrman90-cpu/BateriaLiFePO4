@@ -1,0 +1,676 @@
+name: Compilar APK Bateria LiFePO4
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.2'
+
+      - name: Crear archivos del proyecto Bateria
+        run: |
+          mkdir -p app/src/main/java/com/example/baterialifepo4
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/values
+
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "BateriaLiFePO4"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.1.4' apply false
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=true
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.example.baterialifepo4'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.example.baterialifepo4"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:label="Batería LiFePO4"
+                  android:icon="@drawable/ic_launcher"
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#0A1628" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#00D4FF" android:pathData="M28,34h44a4,4 0 0 1 4,4v32a4,4 0 0 1 -4,4h-44a4,4 0 0 1 -4,-4v-32a4,4 0 0 1 4,-4z"/>
+              <path android:fillColor="#22C55E" android:pathData="M32,40h36v24h-36z"/>
+              <path android:fillColor="#00D4FF" android:pathData="M80,46h6v16h-6z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#0A1222"
+              android:fillViewport="true">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="14dp">
+
+                  <TextView
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:text="🔋 Porciento Batería LiFePO4"
+                      android:textSize="21sp"
+                      android:textStyle="bold"
+                      android:textColor="#00D4FF"
+                      android:gravity="center"
+                      android:layout_marginBottom="12dp"/>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:background="#111C30"
+                      android:padding="12dp"
+                      android:layout_marginBottom="10dp">
+
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="VOLTAJE DEL SISTEMA" android:textColor="#8FA3BC" android:textSize="12sp"/>
+
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:orientation="horizontal" android:layout_marginTop="8dp">
+                          <Button android:id="@+id/btn12" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="12V" android:textSize="12sp"/>
+                          <Button android:id="@+id/btn24" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="24V" android:textSize="12sp"/>
+                          <Button android:id="@+id/btn48" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="48V" android:textSize="12sp"/>
+                          <Button android:id="@+id/btn72" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="72V" android:textSize="12sp"/>
+                      </LinearLayout>
+
+                      <TextView android:id="@+id/tvSystemInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="8 celdas en serie · nominal 25.6V · rango 20.0–29.2V"
+                          android:textColor="#8FA3BC" android:textSize="11sp" android:layout_marginTop="6dp"/>
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:background="#111C30"
+                      android:padding="12dp"
+                      android:layout_marginBottom="10dp">
+
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="ESTADO DE LA BATERÍA" android:textColor="#8FA3BC" android:textSize="12sp"/>
+
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:orientation="horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
+                          <Button android:id="@+id/btnReposo" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="Reposo" android:textSize="12sp"/>
+                          <Button android:id="@+id/btnConsumo" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="Con consumo" android:textSize="12sp"/>
+                      </LinearLayout>
+
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="Voltaje actual de la batería (V)" android:textColor="#8FA3BC" android:textSize="12sp"/>
+                      <EditText android:id="@+id/etVoltaje" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:inputType="numberDecimal" android:text="26.5" android:textColor="#FFFFFF" android:textSize="20sp"/>
+
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:orientation="horizontal" android:layout_marginTop="6dp">
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
+                              <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                                  android:text="Consumo de la casa (W)" android:textColor="#8FA3BC" android:textSize="12sp"/>
+                              <EditText android:id="@+id/etConsumo" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                  android:inputType="numberDecimal" android:text="560" android:textColor="#FFFFFF" android:textSize="18sp"/>
+                          </LinearLayout>
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
+                              <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                                  android:text="Capacidad banco (Ah)" android:textColor="#8FA3BC" android:textSize="12sp"/>
+                              <EditText android:id="@+id/etCapacidad" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                  android:inputType="numberDecimal" android:text="100" android:textColor="#FFFFFF" android:textSize="18sp"/>
+                          </LinearLayout>
+                      </LinearLayout>
+
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="Voltaje de corte del inversor (V) — opcional" android:textColor="#8FA3BC" android:textSize="12sp" android:layout_marginTop="6dp"/>
+                      <EditText android:id="@+id/etCorte" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:inputType="numberDecimal" android:text="25" android:textColor="#FFFFFF" android:textSize="18sp"/>
+
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="Carga entrante: solar/cargador (W) — opcional" android:textColor="#8FA3BC" android:textSize="12sp" android:layout_marginTop="6dp"/>
+                      <EditText android:id="@+id/etCarga" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:inputType="numberDecimal" android:text="0" android:textColor="#FFFFFF" android:textSize="18sp"/>
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:background="#111C30"
+                      android:padding="12dp"
+                      android:layout_marginBottom="10dp">
+                      <com.example.baterialifepo4.BatteryView
+                          android:id="@+id/batteryView"
+                          android:layout_width="120dp"
+                          android:layout_height="56dp"/>
+                      <TextView
+                          android:id="@+id/tvPercent"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="91%"
+                          android:textSize="36sp"
+                          android:textStyle="bold"
+                          android:textColor="#FFFFFF"
+                          android:gravity="end"/>
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:background="#111C30"
+                      android:padding="12dp"
+                      android:layout_marginBottom="10dp">
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="TIEMPO RESTANTE (AUTONOMÍA)" android:textColor="#8FA3BC" android:textSize="12sp" android:gravity="center"/>
+                      <TextView android:id="@+id/tvAutonomia" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="3 h 35 min" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:gravity="center"/>
+                      <TextView android:id="@+id/tvDetalle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="Descargando 21.1 A · equivale a 26.67 V en reposo" android:textColor="#8FA3BC" android:textSize="12sp" android:gravity="center"/>
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:background="#111C30"
+                      android:padding="12dp"
+                      android:layout_marginBottom="10dp">
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="🔔 ALARMA ANTES DEL CORTE" android:textColor="#8FA3BC" android:textSize="12sp"/>
+                      <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="Avisar cuántos minutos antes del corte" android:textColor="#8FA3BC" android:textSize="12sp" android:layout_marginTop="4dp"/>
+                      <EditText android:id="@+id/etMinutos" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:inputType="number" android:text="30" android:textColor="#FFFFFF" android:textSize="18sp"/>
+                      <TextView android:id="@+id/tvAlarmaEstado" android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:text="LA ALARMA SONARÁ EN: Desactivada" android:textColor="#FFFFFF" android:textSize="15sp" android:gravity="center" android:layout_marginTop="6dp"/>
+                      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                          android:orientation="horizontal" android:layout_marginTop="6dp">
+                          <Button android:id="@+id/btnAlarma" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="Alarma: DESACTIVADA" android:textSize="12sp"/>
+                          <Button android:id="@+id/btnProbar" android:layout_width="0dp" android:layout_height="wrap_content"
+                              android:layout_weight="1" android:text="Probar tono" android:textSize="12sp"/>
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="10dp">
+                      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="#111C30" android:padding="10dp" android:layout_marginEnd="5dp">
+                          <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ENERGÍA UTILIZABLE" android:textColor="#8FA3BC" android:textSize="11sp"/>
+                          <TextView android:id="@+id/tvUtilizable" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="2005 Wh" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+                      </LinearLayout>
+                      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="#111C30" android:padding="10dp" android:layout_marginStart="5dp">
+                          <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CAPACIDAD TOTAL" android:textColor="#8FA3BC" android:textSize="11sp"/>
+                          <TextView android:id="@+id/tvTotal" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="2560 Wh" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="10dp">
+                      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="#111C30" android:padding="10dp" android:layout_marginEnd="5dp">
+                          <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CORRIENTE ESTIMADA" android:textColor="#8FA3BC" android:textSize="11sp"/>
+                          <TextView android:id="@+id/tvCorriente" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="21.1 A" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+                      </LinearLayout>
+                      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="#111C30" android:padding="10dp" android:layout_marginStart="5dp">
+                          <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="VOLTAJE POR CELDA" android:textColor="#8FA3BC" android:textSize="11sp"/>
+                          <TextView android:id="@+id/tvCelda" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="3.334 V" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold"/>
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                      android:text="Estimación basada en curva de voltaje LiFePO4 en reposo. Bajo carga el voltaje baja y en carga sube, por lo que el % puede variar."
+                      android:textColor="#6B7C8C" android:textSize="11sp" android:layout_marginBottom="16dp"/>
+              </LinearLayout>
+          </ScrollView>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/baterialifepo4/BatteryView.java
+          package com.example.baterialifepo4;
+
+          import android.content.Context;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.Paint;
+          import android.graphics.RectF;
+          import android.util.AttributeSet;
+          import android.view.View;
+
+          public class BatteryView extends View {
+              private Paint borderPaint;
+              private Paint fillPaint;
+              private Paint nubPaint;
+              private float percent = 91f;
+
+              public BatteryView(Context context) {
+                  super(context);
+                  init();
+              }
+
+              public BatteryView(Context context, AttributeSet attrs) {
+                  super(context, attrs);
+                  init();
+              }
+
+              private void init() {
+                  borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  borderPaint.setStyle(Paint.Style.STROKE);
+                  borderPaint.setStrokeWidth(6f);
+                  borderPaint.setColor(Color.parseColor("#94A3B8"));
+
+                  fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  fillPaint.setStyle(Paint.Style.FILL);
+                  fillPaint.setColor(Color.parseColor("#22C55E"));
+
+                  nubPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  nubPaint.setStyle(Paint.Style.FILL);
+                  nubPaint.setColor(Color.parseColor("#94A3B8"));
+              }
+
+              public void setPercent(float p) {
+                  this.percent = Math.max(0f, Math.min(100f, p));
+                  invalidate();
+              }
+
+              @Override
+              protected void onDraw(Canvas canvas) {
+                  super.onDraw(canvas);
+                  float w = getWidth();
+                  float h = getHeight();
+                  float pad = 6f;
+                  RectF body = new RectF(pad, pad, w - pad * 3f, h - pad);
+                  borderPaint.setStrokeWidth(4f);
+                  canvas.drawRoundRect(body, 12f, 12f, borderPaint);
+
+                  float nubW = pad * 1.5f;
+                  float nubTop = h * 0.3f;
+                  float nubBottom = h * 0.7f;
+                  RectF nub = new RectF(w - pad * 2.6f, nubTop, w - pad, nubBottom);
+                  canvas.drawRoundRect(nub, 4f, 4f, nubPaint);
+
+                  float innerLeft = body.left + 8f;
+                  float innerRight = body.right - 8f;
+                  float innerTop = body.top + 8f;
+                  float innerBottom = body.bottom - 8f;
+                  float maxW = innerRight - innerLeft;
+                  float fillW = maxW * (percent / 100f);
+                  RectF fill = new RectF(innerLeft, innerTop, innerLeft + fillW, innerBottom);
+                  canvas.drawRoundRect(fill, 6f, 6f, fillPaint);
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/example/baterialifepo4/MainActivity.java
+          package com.example.baterialifepo4;
+
+          import android.app.Activity;
+          import android.graphics.Color;
+          import android.media.Ringtone;
+          import android.media.RingtoneManager;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.text.Editable;
+          import android.text.TextWatcher;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import java.util.Locale;
+
+          public class MainActivity extends Activity {
+
+              Button btn12, btn24, btn48, btn72, btnReposo, btnConsumo, btnAlarma, btnProbar;
+              EditText etVoltaje, etConsumo, etCapacidad, etCorte, etCarga, etMinutos;
+              TextView tvSystemInfo, tvPercent, tvAutonomia, tvDetalle, tvAlarmaEstado;
+              TextView tvUtilizable, tvTotal, tvCorriente, tvCelda;
+              BatteryView batteryView;
+
+              int systemVolts = 24;
+              boolean conConsumo = true;
+              boolean alarmaActiva = false;
+              Ringtone ringtone;
+              boolean alarmaSonando = false;
+
+              private static final double[][] CURVE = {
+                  {2.50, 0}, {2.80, 2}, {3.00, 5}, {3.10, 10}, {3.15, 15},
+                  {3.20, 22}, {3.22, 32}, {3.24, 42}, {3.25, 50}, {3.26, 60},
+                  {3.28, 70}, {3.30, 80}, {3.32, 89}, {3.35, 94}, {3.40, 99}, {3.45, 100}
+              };
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_main);
+
+                  btn12 = findViewById(R.id.btn12);
+                  btn24 = findViewById(R.id.btn24);
+                  btn48 = findViewById(R.id.btn48);
+                  btn72 = findViewById(R.id.btn72);
+                  btnReposo = findViewById(R.id.btnReposo);
+                  btnConsumo = findViewById(R.id.btnConsumo);
+                  btnAlarma = findViewById(R.id.btnAlarma);
+                  btnProbar = findViewById(R.id.btnProbar);
+                  etVoltaje = findViewById(R.id.etVoltaje);
+                  etConsumo = findViewById(R.id.etConsumo);
+                  etCapacidad = findViewById(R.id.etCapacidad);
+                  etCorte = findViewById(R.id.etCorte);
+                  etCarga = findViewById(R.id.etCarga);
+                  etMinutos = findViewById(R.id.etMinutos);
+                  tvSystemInfo = findViewById(R.id.tvSystemInfo);
+                  tvPercent = findViewById(R.id.tvPercent);
+                  tvAutonomia = findViewById(R.id.tvAutonomia);
+                  tvDetalle = findViewById(R.id.tvDetalle);
+                  tvAlarmaEstado = findViewById(R.id.tvAlarmaEstado);
+                  tvUtilizable = findViewById(R.id.tvUtilizable);
+                  tvTotal = findViewById(R.id.tvTotal);
+                  tvCorriente = findViewById(R.id.tvCorriente);
+                  tvCelda = findViewById(R.id.tvCelda);
+                  batteryView = findViewById(R.id.batteryView);
+
+                  btn12.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { systemVolts = 12; actualizarBotones(); calcular(); } });
+                  btn24.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { systemVolts = 24; actualizarBotones(); calcular(); } });
+                  btn48.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { systemVolts = 48; actualizarBotones(); calcular(); } });
+                  btn72.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { systemVolts = 72; actualizarBotones(); calcular(); } });
+
+                  btnReposo.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { conConsumo = false; actualizarBotones(); calcular(); } });
+                  btnConsumo.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { conConsumo = true; actualizarBotones(); calcular(); } });
+
+                  btnAlarma.setOnClickListener(new View.OnClickListener() {
+                      @Override public void onClick(View v) {
+                          alarmaActiva = !alarmaActiva;
+                          if (!alarmaActiva) detenerTono();
+                          actualizarBotones();
+                          calcular();
+                      }
+                  });
+
+                  btnProbar.setOnClickListener(new View.OnClickListener() {
+                      @Override public void onClick(View v) {
+                          if (alarmaSonando) {
+                              detenerTono();
+                          } else {
+                              reproducirTono();
+                          }
+                      }
+                  });
+
+                  TextWatcher watcher = new TextWatcher() {
+                      @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                      @Override public void onTextChanged(CharSequence s, int start, int before, int count) { calcular(); }
+                      @Override public void afterTextChanged(Editable s) {}
+                  };
+                  etVoltaje.addTextChangedListener(watcher);
+                  etConsumo.addTextChangedListener(watcher);
+                  etCapacidad.addTextChangedListener(watcher);
+                  etCorte.addTextChangedListener(watcher);
+                  etCarga.addTextChangedListener(watcher);
+                  etMinutos.addTextChangedListener(watcher);
+
+                  actualizarBotones();
+                  calcular();
+              }
+
+              private void actualizarBotones() {
+                  pintarSeleccion(btn12, systemVolts == 12);
+                  pintarSeleccion(btn24, systemVolts == 24);
+                  pintarSeleccion(btn48, systemVolts == 48);
+                  pintarSeleccion(btn72, systemVolts == 72);
+                  pintarSeleccion(btnReposo, !conConsumo);
+                  pintarSeleccion(btnConsumo, conConsumo);
+
+                  int celdas = systemVolts / 3;
+                  double nominal = celdas * 3.2;
+                  double vmin = celdas * 2.5;
+                  double vmax = celdas * 3.65;
+                  tvSystemInfo.setText(String.format(Locale.US,
+                          "%d celdas en serie · nominal %.1fV · rango %.1f–%.1fV",
+                          celdas, nominal, vmin, vmax));
+
+                  if (alarmaActiva) {
+                      btnAlarma.setText("Alarma: ACTIVADA");
+                      btnAlarma.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#16A34A")));
+                      btnAlarma.setTextColor(Color.WHITE);
+                  } else {
+                      btnAlarma.setText("Alarma: DESACTIVADA");
+                      btnAlarma.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#1E293B")));
+                      btnAlarma.setTextColor(Color.parseColor("#E2E8F0"));
+                  }
+              }
+
+              private void pintarSeleccion(Button b, boolean sel) {
+                  if (sel) {
+                      b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#00B8E6")));
+                      b.setTextColor(Color.parseColor("#06101E"));
+                  } else {
+                      b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#1E293B")));
+                      b.setTextColor(Color.parseColor("#E2E8F0"));
+                  }
+              }
+
+              private double parse(EditText et, double def) {
+                  try {
+                      String s = et.getText().toString().replace(",", ".").trim();
+                      if (s.isEmpty()) return def;
+                      return Double.parseDouble(s);
+                  } catch (Exception e) {
+                      return def;
+                  }
+              }
+
+              private double socDesdeCelda(double vCell) {
+                  if (vCell <= CURVE[0][0]) return 0.0;
+                  if (vCell >= CURVE[CURVE.length - 1][0]) return 100.0;
+                  for (int i = 0; i < CURVE.length - 1; i++) {
+                      double v1 = CURVE[i][0], p1 = CURVE[i][1];
+                      double v2 = CURVE[i + 1][0], p2 = CURVE[i + 1][1];
+                      if (vCell >= v1 && vCell <= v2) {
+                          return p1 + (vCell - v1) / (v2 - v1) * (p2 - p1);
+                      }
+                  }
+                  return 0.0;
+              }
+
+              private void calcular() {
+                  int celdas = systemVolts / 3;
+                  double vActual = parse(etVoltaje, 26.5);
+                  double consumoW = parse(etConsumo, 0);
+                  double capacidadAh = parse(etCapacidad, 100);
+                  double corteV = parse(etCorte, celdas * 3.125);
+                  double cargaW = parse(etCarga, 0);
+                  int minutosAviso = (int) parse(etMinutos, 30);
+
+                  double nominalV = celdas * 3.2;
+                  double totalWh = nominalV * capacidadAh;
+
+                  double netW = 0;
+                  double corriente = 0;
+                  double vReposo = vActual;
+
+                  if (conConsumo && vActual > 1) {
+                      netW = consumoW - cargaW;
+                      corriente = netW / vActual;
+                      double rTotal = celdas * 0.001;
+                      vReposo = vActual + corriente * rTotal;
+                  }
+
+                  double vCell = vReposo / celdas;
+                  double soc = socDesdeCelda(vCell);
+                  double vCorteCell = corteV / celdas;
+                  double socCorte = socDesdeCelda(vCorteCell);
+                  double utilizableWh = Math.max(0, (soc - socCorte) / 100.0 * totalWh);
+
+                  tvPercent.setText(String.format(Locale.US, "%.0f%%", soc));
+                  batteryView.setPercent((float) soc);
+                  tvTotal.setText(String.format(Locale.US, "%.0f Wh", totalWh));
+                  tvUtilizable.setText(String.format(Locale.US, "%.0f Wh", utilizableWh));
+                  tvCorriente.setText(String.format(Locale.US, "%.1f A", Math.abs(corriente)));
+                  tvCelda.setText(String.format(Locale.US, "%.3f V", vCell));
+
+                  double horasRestantes = -1;
+                  if (conConsumo && netW > 0) {
+                      horasRestantes = utilizableWh / netW;
+                      int h = (int) horasRestantes;
+                      int m = (int) Math.round((horasRestantes - h) * 60);
+                      if (m >= 60) { h++; m -= 60; }
+                      tvAutonomia.setText(String.format(Locale.US, "%d h %02d min", h, m));
+                      tvDetalle.setText(String.format(Locale.US,
+                              "Descargando %.1f A · equivale a %.2f V en reposo",
+                              corriente, vReposo));
+                  } else if (conConsumo && netW < 0) {
+                      tvAutonomia.setText("Cargando");
+                      tvDetalle.setText(String.format(Locale.US,
+                              "Carga neta %.0f W (cargador/solar) · %.1f A · %.2f V en reposo",
+                              -netW, Math.abs(corriente), vReposo));
+                  } else {
+                      tvAutonomia.setText("Sin consumo");
+                      tvDetalle.setText(String.format(Locale.US,
+                              "Modo reposo · voltaje medido %.2f V (%.3f V/celda)",
+                              vActual, vActual / celdas));
+                  }
+
+                  if (alarmaActiva && horasRestantes >= 0) {
+                      double minutosRestantes = horasRestantes * 60.0;
+                      if (minutosRestantes <= minutosAviso) {
+                          tvAlarmaEstado.setText(String.format(Locale.US,
+                                  "⚠️ ¡ALARMA! Quedan %.0f min para el corte", minutosRestantes));
+                          tvAlarmaEstado.setTextColor(Color.parseColor("#F87171"));
+                          if (!alarmaSonando) reproducirTono();
+                      } else {
+                          double minsFaltan = minutosRestantes - minutosAviso;
+                          tvAlarmaEstado.setText(String.format(Locale.US,
+                                  "Alarma en %.0f min (antes del corte)", minsFaltan));
+                          tvAlarmaEstado.setTextColor(Color.parseColor("#22C55E"));
+                          if (alarmaSonando) detenerTono();
+                      }
+                  } else if (alarmaActiva) {
+                      tvAlarmaEstado.setText("Alarma activa (esperando consumo para estimar)");
+                      tvAlarmaEstado.setTextColor(Color.parseColor("#22C55E"));
+                  } else {
+                      tvAlarmaEstado.setText("LA ALARMA SONARÁ EN: Desactivada");
+                      tvAlarmaEstado.setTextColor(Color.parseColor("#FFFFFF"));
+                      if (alarmaSonando) detenerTono();
+                  }
+              }
+
+              private void reproducirTono() {
+                  try {
+                      if (ringtone != null && ringtone.isPlaying()) return;
+                      Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                      if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                      ringtone = RingtoneManager.getRingtone(getApplicationContext(), uri);
+                      if (ringtone != null) {
+                          ringtone.play();
+                          alarmaSonando = true;
+                          btnProbar.setText("Detener tono");
+                      }
+                  } catch (Exception e) {
+                      Toast.makeText(this, "No se pudo reproducir el tono", Toast.LENGTH_SHORT).show();
+                  }
+              }
+
+              private void detenerTono() {
+                  try {
+                      if (ringtone != null && ringtone.isPlaying()) {
+                          ringtone.stop();
+                      }
+                  } catch (Exception e) {}
+                  alarmaSonando = false;
+                  btnProbar.setText("Probar tono");
+              }
+
+              @Override
+              protected void onDestroy() {
+                  detenerTono();
+                  super.onDestroy();
+              }
+          }
+          EOF
+
+      - name: Compilar APK Bateria
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publicar APK Bateria en Releases
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: bateria-v1.0.${{ github.run_number }}
+          name: Bateria LiFePO4 APK v1.0
+          files: app/build/outputs/apk/debug/app-debug.apk
